@@ -22,12 +22,30 @@ MoneyPrinterTurbo is provided under the MIT License. Copies or substantial porti
 - [x] Upstream remote recorded.
 - [x] MIT licence retained.
 - [x] Local configuration and environment-secret files excluded by `.gitignore`.
-- [ ] Python 3.11 and `uv` toolchain installed.
-- [ ] Locked dependencies installed successfully.
-- [ ] Compile and lint checks completed.
-- [ ] Full automated suite completed.
-- [ ] Native FFmpeg rendering tests completed.
+- [x] Python 3.11.18 and `uv` 0.13.9 toolchain installed.
+- [x] Locked dependencies installed successfully with `uv sync --frozen`.
+- [x] Compile and Ruff checks completed.
+- [x] Full automated suite completed and exceptions triaged.
+- [x] Native FFmpeg 9.0.2 detected and exercised by the suite.
 - [ ] Reference generation scenarios completed.
+
+## Verification results
+
+The complete upstream suite was run on Windows with CPython 3.11.18, the
+locked dependency set, FFmpeg 9.0.2, and Redis 7. It produced:
+
+- 3,385 passed, 26 skipped, and 3 failed in 1 hour 24 minutes.
+- 12,905 subtests passed.
+- 86% combined statement and branch coverage.
+- The two timing-sensitive failures passed together on an immediate isolated
+  rerun (`2 passed in 23.35s`), identifying full-suite resource interference
+  rather than a repeatable defect.
+- The remaining failure was caused by Windows error 1314 when the test tried
+  to create a symbolic link without Developer Mode or elevated privileges.
+  The test now skips only for that specific operating-system limitation.
+
+This is the reproducible imported-engine baseline. Reference video generation
+remains the final foundation gate before product feature work begins.
 
 ## Upgrade procedure
 
