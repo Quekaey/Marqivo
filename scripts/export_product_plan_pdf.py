@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+import shutil
 from pathlib import Path
 
 from reportlab.lib import colors
@@ -25,7 +26,8 @@ from reportlab.platypus import (
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "docs" / "product-plan" / "ai-content-campaign-studio-roadmap.md"
-OUTPUT = ROOT / "docs" / "product-plan" / "AI-Content-Campaign-Studio-Delivery-Plan.pdf"
+OUTPUT = ROOT / "docs" / "product-plan" / "MARQIVO-Product-Delivery-Plan.pdf"
+LEGACY_OUTPUT = ROOT / "docs" / "product-plan" / "AI-Content-Campaign-Studio-Delivery-Plan.pdf"
 
 NAVY = colors.HexColor("#172033")
 CORAL = colors.HexColor("#FF5A5F")
@@ -74,7 +76,7 @@ class PlanDocTemplate(BaseDocTemplate):
             rightMargin=17 * mm,
             topMargin=18 * mm,
             bottomMargin=17 * mm,
-            title="AI Content Campaign Studio - Product Delivery Plan",
+            title="MARQIVO - AI Content Campaign Studio Product Delivery Plan",
             author="Product Delivery Team",
         )
         frame = Frame(
@@ -94,7 +96,7 @@ class PlanDocTemplate(BaseDocTemplate):
         canvas.line(doc.leftMargin, 12 * mm, A4[0] - doc.rightMargin, 12 * mm)
         canvas.setFont(REGULAR, 7.5)
         canvas.setFillColor(MID_GREY)
-        canvas.drawString(doc.leftMargin, 8 * mm, "AI Content Campaign Studio | Delivery Plan")
+        canvas.drawString(doc.leftMargin, 8 * mm, "MARQIVO | Product Delivery Plan")
         canvas.drawRightString(A4[0] - doc.rightMargin, 8 * mm, f"{doc.page}")
         canvas.restoreState()
 
@@ -307,6 +309,9 @@ def main() -> None:
     add_cover_elements(story)
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     PlanDocTemplate(str(OUTPUT)).build(story)
+    # Keep the previously shared download path current while MARQIVO's new
+    # product filename becomes canonical.
+    shutil.copyfile(OUTPUT, LEGACY_OUTPUT)
     print(OUTPUT)
 
 

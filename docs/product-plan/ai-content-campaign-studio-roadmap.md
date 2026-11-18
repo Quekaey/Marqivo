@@ -1,17 +1,17 @@
-# AI Content Campaign Studio
+# MARQIVO
 
-## Product Delivery Plan and Task Breakdown
+## AI Content Campaign Studio: Product Delivery Plan and Task Breakdown
 
 **Foundation:** MoneyPrinterTurbo v1.3.10 source snapshot  
 **Planning horizon:** 24 weeks  
-**Prepared:** 14 November 2026  
+**Product name confirmed:** 18 November 2026  
 **Primary audience:** Product, engineering, design, operations, and business stakeholders
 
 ---
 
 ## 1. Executive decision
 
-Build a focused AI content campaign studio for businesses and agencies, using MoneyPrinterTurbo as the media-generation foundation.
+Build MARQIVO, a focused AI content campaign studio for businesses and agencies, using MoneyPrinterTurbo as the media-generation foundation.
 
 The product will help a team move from a business brief to an approved campaign, a set of branded short-form videos, platform-ready exports, and measurable usage. MoneyPrinterTurbo will remain the underlying media engine. Its current Streamlit interface will become an internal operations and diagnostics console rather than the primary customer experience.
 
@@ -27,7 +27,7 @@ The first commercial release should not attempt to support every provider, every
 
 ### Product promise
 
-Turn a business goal into a structured, branded content campaign and a set of editable short-form videos without requiring the customer to understand AI providers, rendering tools, or video-production settings.
+MARQIVO turns a business goal into a structured, branded content campaign and a set of editable short-form videos without requiring the customer to understand AI providers, rendering tools, or video-production settings.
 
 ### Primary customers
 
