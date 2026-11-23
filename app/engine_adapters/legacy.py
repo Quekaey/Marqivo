@@ -26,6 +26,9 @@ from app.engine_contracts import (
     VisualOutput,
     VoiceInput,
     VoiceOutput,
+    CancellationSignal,
+    NEVER_CANCELLED,
+    raise_if_cancelled,
 )
 from app.services import llm, voice
 
@@ -158,8 +161,12 @@ class LegacyScriptAdapter:
         )
 
     async def execute(
-        self, request: ScriptInput, configuration: EngineConfigurationSnapshot
+        self,
+        request: ScriptInput,
+        configuration: EngineConfigurationSnapshot,
+        cancellation: CancellationSignal = NEVER_CANCELLED,
     ) -> ScriptOutput:
+        raise_if_cancelled(cancellation, Stage.SCRIPT)
         route = _verified_route(
             request.context.configuration_sha256,
             configuration,
@@ -186,6 +193,7 @@ class LegacyScriptAdapter:
             )
         except Exception as exc:
             raise normalize_legacy_error(Stage.SCRIPT, route.provider, exc) from exc
+        raise_if_cancelled(cancellation, Stage.SCRIPT)
         narration = str(narration or "").strip()
         if not narration:
             raise _error(
@@ -225,8 +233,12 @@ class LegacyEdgeVoiceAdapter:
         self._duration_probe = duration_probe
 
     async def execute(
-        self, request: VoiceInput, configuration: EngineConfigurationSnapshot
+        self,
+        request: VoiceInput,
+        configuration: EngineConfigurationSnapshot,
+        cancellation: CancellationSignal = NEVER_CANCELLED,
     ) -> VoiceOutput:
+        raise_if_cancelled(cancellation, Stage.VOICE)
         route = _verified_route(
             request.context.configuration_sha256,
             configuration,
@@ -260,6 +272,7 @@ class LegacyEdgeVoiceAdapter:
                         retryable=False,
                         provider=route.provider,
                     )
+                raise_if_cancelled(cancellation, Stage.VOICE)
                 artifact = await asyncio.to_thread(
                     self._artifacts.put_file,
                     workspace_id=request.context.workspace_id,
@@ -288,8 +301,12 @@ class LegacyLocalVisualAdapter:
     """Select workspace-owned, rights-cleared uploads for each requested scene."""
 
     async def execute(
-        self, request: VisualInput, configuration: EngineConfigurationSnapshot
+        self,
+        request: VisualInput,
+        configuration: EngineConfigurationSnapshot,
+        cancellation: CancellationSignal = NEVER_CANCELLED,
     ) -> VisualOutput:
+        raise_if_cancelled(cancellation, Stage.VISUALS)
         _verified_route(
             request.context.configuration_sha256,
             configuration,
@@ -298,6 +315,7 @@ class LegacyLocalVisualAdapter:
         )
         selected: list[SceneVisual] = []
         for scene in request.scenes:
+            raise_if_cancelled(cancellation, Stage.VISUALS)
             if scene.source_preference not in {"upload", "auto"}:
                 raise _error(
                     code=EngineErrorCode.INVALID_INPUT,

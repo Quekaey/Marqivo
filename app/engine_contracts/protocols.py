@@ -2,6 +2,7 @@
 
 from typing import Protocol
 
+from .cancellation import CancellationSignal
 from .models import (
     CompositionInput,
     CompositionOutput,
@@ -23,42 +24,63 @@ from .models import (
 
 class PlanningStage(Protocol):
     async def execute(
-        self, request: PlanningInput, configuration: EngineConfigurationSnapshot
+        self,
+        request: PlanningInput,
+        configuration: EngineConfigurationSnapshot,
+        cancellation: CancellationSignal,
     ) -> PlanningOutput: ...
 
 
 class ScriptStage(Protocol):
     async def execute(
-        self, request: ScriptInput, configuration: EngineConfigurationSnapshot
+        self,
+        request: ScriptInput,
+        configuration: EngineConfigurationSnapshot,
+        cancellation: CancellationSignal,
     ) -> ScriptOutput: ...
 
 
 class VoiceStage(Protocol):
     async def execute(
-        self, request: VoiceInput, configuration: EngineConfigurationSnapshot
+        self,
+        request: VoiceInput,
+        configuration: EngineConfigurationSnapshot,
+        cancellation: CancellationSignal,
     ) -> VoiceOutput: ...
 
 
 class SubtitleStage(Protocol):
     async def execute(
-        self, request: SubtitleInput, configuration: EngineConfigurationSnapshot
+        self,
+        request: SubtitleInput,
+        configuration: EngineConfigurationSnapshot,
+        cancellation: CancellationSignal,
     ) -> SubtitleOutput: ...
 
 
 class VisualStage(Protocol):
     async def execute(
-        self, request: VisualInput, configuration: EngineConfigurationSnapshot
+        self,
+        request: VisualInput,
+        configuration: EngineConfigurationSnapshot,
+        cancellation: CancellationSignal,
     ) -> VisualOutput: ...
 
 
 class CompositionStage(Protocol):
     async def execute(
-        self, request: CompositionInput, configuration: EngineConfigurationSnapshot
+        self,
+        request: CompositionInput,
+        configuration: EngineConfigurationSnapshot,
+        cancellation: CancellationSignal,
     ) -> CompositionOutput: ...
 
 
 class ExportStage(Protocol):
     async def execute(
-        self, request: ExportInput, configuration: EngineConfigurationSnapshot
+        self,
+        request: ExportInput,
+        configuration: EngineConfigurationSnapshot,
+        cancellation: CancellationSignal,
     ) -> ExportOutput: ...
 

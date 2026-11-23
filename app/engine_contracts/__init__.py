@@ -8,7 +8,18 @@ from .capabilities import (
     PriceUnit,
     ProviderCapability,
 )
-from .errors import EngineError, EngineErrorCode, EngineErrorPayload
+from .cancellation import (
+    NEVER_CANCELLED,
+    CancellationSignal,
+    NeverCancelled,
+    raise_if_cancelled,
+)
+from .errors import (
+    EngineError,
+    EngineErrorCategory,
+    EngineErrorCode,
+    EngineErrorPayload,
+)
 from .models import (
     ApprovedAsset,
     ArtifactKind,
@@ -54,6 +65,7 @@ __all__ = [
     "ArtifactKind",
     "ArtifactRef",
     "CancellationMode",
+    "CancellationSignal",
     "CapabilityRegistry",
     "CapabilityRequirement",
     "CompositionInput",
@@ -64,6 +76,7 @@ __all__ = [
     "ContentPillar",
     "CredentialRequirement",
     "EngineError",
+    "EngineErrorCategory",
     "EngineErrorCode",
     "EngineErrorPayload",
     "EngineConfigurationSnapshot",
@@ -71,6 +84,8 @@ __all__ = [
     "ExportOutput",
     "ExportStage",
     "JobContext",
+    "NEVER_CANCELLED",
+    "NeverCancelled",
     "PlanningInput",
     "PlanningOutput",
     "PlanningStage",
@@ -94,5 +109,6 @@ __all__ = [
     "VoiceInput",
     "VoiceOutput",
     "VoiceStage",
+    "raise_if_cancelled",
 ]
 

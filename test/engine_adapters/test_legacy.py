@@ -17,6 +17,7 @@ from app.engine_contracts import (
     ContentConcept,
     EngineConfigurationSnapshot,
     EngineError,
+    EngineErrorCategory,
     EngineErrorCode,
     JobContext,
     ProviderRoute,
@@ -226,6 +227,44 @@ def test_unexpected_legacy_errors_do_not_leak_provider_details():
 
     assert "secret-token" not in captured.value.payload.message
     assert captured.value.payload.code == EngineErrorCode.PROVIDER_UNAVAILABLE
+    assert captured.value.payload.category == EngineErrorCategory.TRANSIENT
+
+
+class _Cancelled:
+    def is_cancelled(self):
+        return True
+
+
+def test_script_adapter_stops_before_provider_call_when_cancelled():
+    configuration = _configuration(Stage.SCRIPT, "openai")
+    called = False
+
+    def generator(**_):
+        nonlocal called
+        called = True
+        return "unused"
+
+    request = ScriptInput(
+        context=_context(configuration),
+        concept=ContentConcept(
+            concept_id="concept-1",
+            title="Title",
+            angle="Angle",
+            call_to_action="Act now",
+        ),
+        duration_seconds=30,
+    )
+
+    with pytest.raises(EngineError) as captured:
+        asyncio.run(
+            LegacyScriptAdapter(generator=generator).execute(
+                request, configuration, _Cancelled()
+            )
+        )
+
+    assert called is False
+    assert captured.value.payload.code == EngineErrorCode.CANCELLED
+    assert captured.value.payload.category == EngineErrorCategory.CANCELLATION
 
 
 def _visual_artifact(workspace_id: str = "workspace-1") -> ArtifactRef:

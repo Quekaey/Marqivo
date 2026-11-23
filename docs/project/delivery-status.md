@@ -19,7 +19,8 @@
 | ENG-005 | Baseline complete | Typed stage commands persist in SQLite, survive restart, claim atomically, retry independently, reject ID conflicts, and store typed outputs or safe errors. PostgreSQL leases belong to PLT-007. |
 | ENG-006 | Baseline complete; adapter wiring pending | Immutable manifests persist ownership, stage, checksum, MIME, version, provenance, rights, retention, and lineage. PLT-007 must make storage, manifest registration, and command completion one durable workflow. |
 | ENG-007 | Baseline complete; workflow wiring pending | Persistent workspace-scoped dependency graphs produce selective edit plans and preserve unaffected scene artifacts. PLT-007 must register dependencies transactionally with artifacts and commands. |
-| ENG-008 | Next | Add cooperative cancellation checks and complete normalized validation, transient, permanent, and billing error behavior. |
+| ENG-008 | Baseline complete; provider cancellation pending | Durable cooperative signals stop adapters at safe checkpoints. Stable validation, transient, permanent, billing, cancellation, and internal categories drive explicit retries. Provider-native cancellation and owned FFmpeg termination remain adapter work. |
+| ENG-009 | Next | Re-run regression coverage proving the original Streamlit workflow remains a working internal console. |
 
 “Complete” here means the repository acceptance evidence exists. It does not
 claim that deferred production controls, commercial validation, or legal review

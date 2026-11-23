@@ -12,7 +12,12 @@ from app.engine_contracts import (
     ScriptScene,
     Stage,
 )
-from app.engine_jobs import CommandStatus, SQLiteStageCommandRepository, StageCommand
+from app.engine_jobs import (
+    CommandCancellationSignal,
+    CommandStatus,
+    SQLiteStageCommandRepository,
+    StageCommand,
+)
 
 
 def _command(command_id: str = "command-1", max_attempts: int = 2) -> StageCommand:
@@ -138,4 +143,14 @@ def test_idempotent_enqueue_rejects_changed_payload(tmp_path):
 
     with pytest.raises(ValueError, match="different payload"):
         repository.enqueue(_command(max_attempts=3))
+
+
+def test_durable_cancellation_signal_tracks_command_state(tmp_path):
+    repository = SQLiteStageCommandRepository(tmp_path / "commands.sqlite3")
+    repository.enqueue(_command())
+    signal = CommandCancellationSignal(repository, "command-1")
+
+    assert signal.is_cancelled() is False
+    repository.cancel("command-1")
+    assert signal.is_cancelled() is True
 
