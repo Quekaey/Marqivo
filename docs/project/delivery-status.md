@@ -22,6 +22,9 @@
 | ENG-008 | Baseline complete; provider cancellation pending | Durable cooperative signals stop adapters at safe checkpoints. Stable validation, transient, permanent, billing, cancellation, and internal categories drive explicit retries. Provider-native cancellation and owned FFmpeg termination remain adapter work. |
 | ENG-009 | Complete | The legacy configuration, task, manager/controller, WebUI-task, and cache slice passed 229 tests plus 81 subtests with 7 expected skips. |
 | ENG-010 | Baseline complete | 44 focused tests pass with 92% combined statement/branch coverage across contracts, adapters, jobs, artifacts, dependencies, and the benchmark verifier. Live-provider and PostgreSQL lease tests remain integration gates. |
+| PLT-001 | Complete | PostgreSQL 17 verified the complete MVP schema, idempotent checksum migrations, cross-workspace foreign-key denial, lifecycle checks, and applied-migration immutability. |
+| PLT-002 | Blocked on auth selection | Authentication, sessions, reset, and verification require an approved auth solution and deployment model. |
+| PLT-007 | Next executable platform task | Port durable jobs, attempts, progress, retries, leases, and dead-letter state to PostgreSQL. |
 
 “Complete” here means the repository acceptance evidence exists. It does not
 claim that deferred production controls, commercial validation, or legal review
