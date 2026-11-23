@@ -7,9 +7,12 @@ from app.engine_contracts import (
     EngineError,
     EngineErrorCode,
     EngineErrorPayload,
+    EngineConfigurationSnapshot,
     JobContext,
     PlanningInput,
+    ProviderRoute,
     Stage,
+    SubtitleStyleSnapshot,
 )
 
 
@@ -19,6 +22,7 @@ def _context() -> JobContext:
         workspace_id="workspace-1",
         brand_id="brand-1",
         correlation_id="request-1",
+        configuration_sha256="a" * 64,
     )
 
 
@@ -74,4 +78,24 @@ def test_engine_error_has_stable_customer_safe_payload():
 
     assert str(error) == "Voice generation timed out"
     assert error.payload.model_dump(mode="json")["code"] == "provider_timeout"
+
+
+def test_configuration_snapshot_is_deeply_immutable_and_digest_addressed():
+    snapshot = EngineConfigurationSnapshot(
+        snapshot_id="config-1",
+        routes=(ProviderRoute(stage=Stage.VOICE, provider="edge"),),
+        subtitle_style=SubtitleStyleSnapshot(
+            font_family="Inter",
+            font_size=64,
+            foreground_color="#FFFFFF",
+            stroke_color="#000000",
+            stroke_width=2,
+        ),
+    )
+
+    assert len(snapshot.sha256()) == 64
+    with pytest.raises(ValidationError):
+        snapshot.routes = ()
+    with pytest.raises(TypeError):
+        snapshot.routes[0] = ProviderRoute(stage=Stage.VOICE, provider="other")
 

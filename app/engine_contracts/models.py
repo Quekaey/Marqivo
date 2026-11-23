@@ -1,5 +1,6 @@
 """Immutable request and result models at the MARQIVO engine boundary."""
 
+import hashlib
 from enum import Enum
 from typing import Annotated, Literal
 
@@ -39,6 +40,7 @@ class JobContext(ContractModel):
     workspace_id: Identifier
     brand_id: Identifier
     correlation_id: Identifier
+    configuration_sha256: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
     attempt: int = Field(default=1, ge=1)
     contract_version: Literal["1"] = "1"
 
@@ -53,6 +55,45 @@ class ArtifactRef(ContractModel):
     media_type: Annotated[str, Field(min_length=1, max_length=128)]
     sha256: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
     version: int = Field(default=1, ge=1)
+
+
+class ConfigurationOption(ContractModel):
+    key: str = Field(min_length=1, max_length=100)
+    value: str | int | float | bool
+
+
+class ProviderRoute(ContractModel):
+    stage: Stage
+    provider: str = Field(min_length=1, max_length=100)
+    model: str | None = Field(default=None, max_length=200)
+    credential_ref: str | None = Field(default=None, min_length=1, max_length=300)
+    options: tuple[ConfigurationOption, ...] = ()
+
+
+class SubtitleStyleSnapshot(ContractModel):
+    font_family: str = Field(min_length=1, max_length=200)
+    font_size: int = Field(ge=8, le=240)
+    foreground_color: str = Field(pattern=r"^#[0-9A-Fa-f]{6}$")
+    stroke_color: str = Field(pattern=r"^#[0-9A-Fa-f]{6}$")
+    stroke_width: float = Field(ge=0, le=20)
+    position: Literal["top", "center", "bottom", "custom"] = "bottom"
+    custom_position_percent: float | None = Field(default=None, ge=0, le=100)
+
+
+class EngineConfigurationSnapshot(ContractModel):
+    """Complete non-secret execution settings captured when a job is accepted."""
+
+    snapshot_id: Identifier
+    routes: tuple[ProviderRoute, ...] = Field(min_length=1)
+    subtitle_style: SubtitleStyleSnapshot
+    aspect_ratio: Literal["9:16", "1:1", "16:9"] = "9:16"
+    export_quality: Literal["preview", "standard", "high"] = "standard"
+    max_clip_duration_seconds: int = Field(default=5, ge=1, le=30)
+    render_threads: int = Field(default=2, ge=1, le=16)
+
+    def sha256(self) -> str:
+        canonical = self.model_dump_json(exclude_none=False)
+        return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
 class ContentPillar(ContractModel):

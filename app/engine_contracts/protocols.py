@@ -5,6 +5,7 @@ from typing import Protocol
 from .models import (
     CompositionInput,
     CompositionOutput,
+    EngineConfigurationSnapshot,
     ExportInput,
     ExportOutput,
     PlanningInput,
@@ -21,29 +22,43 @@ from .models import (
 
 
 class PlanningStage(Protocol):
-    async def execute(self, request: PlanningInput) -> PlanningOutput: ...
+    async def execute(
+        self, request: PlanningInput, configuration: EngineConfigurationSnapshot
+    ) -> PlanningOutput: ...
 
 
 class ScriptStage(Protocol):
-    async def execute(self, request: ScriptInput) -> ScriptOutput: ...
+    async def execute(
+        self, request: ScriptInput, configuration: EngineConfigurationSnapshot
+    ) -> ScriptOutput: ...
 
 
 class VoiceStage(Protocol):
-    async def execute(self, request: VoiceInput) -> VoiceOutput: ...
+    async def execute(
+        self, request: VoiceInput, configuration: EngineConfigurationSnapshot
+    ) -> VoiceOutput: ...
 
 
 class SubtitleStage(Protocol):
-    async def execute(self, request: SubtitleInput) -> SubtitleOutput: ...
+    async def execute(
+        self, request: SubtitleInput, configuration: EngineConfigurationSnapshot
+    ) -> SubtitleOutput: ...
 
 
 class VisualStage(Protocol):
-    async def execute(self, request: VisualInput) -> VisualOutput: ...
+    async def execute(
+        self, request: VisualInput, configuration: EngineConfigurationSnapshot
+    ) -> VisualOutput: ...
 
 
 class CompositionStage(Protocol):
-    async def execute(self, request: CompositionInput) -> CompositionOutput: ...
+    async def execute(
+        self, request: CompositionInput, configuration: EngineConfigurationSnapshot
+    ) -> CompositionOutput: ...
 
 
 class ExportStage(Protocol):
-    async def execute(self, request: ExportInput) -> ExportOutput: ...
+    async def execute(
+        self, request: ExportInput, configuration: EngineConfigurationSnapshot
+    ) -> ExportOutput: ...
 

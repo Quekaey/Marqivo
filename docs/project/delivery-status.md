@@ -13,7 +13,8 @@
 | FND-007 | Awaiting approval | MVP brief is drafted; segment, market, pricing hypothesis, and provider shortlist need owner approval. |
 | FND-008 | Complete for foundation | Initial threat model, classification, owners, invariants, and launch gates documented. |
 | ENG-001 | Complete | Strict versioned contracts, async stage protocols, artifact semantics, error taxonomy, documentation, and focused tests are committed. |
-| ENG-002 | Next | Introduce immutable job configuration snapshots and prove concurrent jobs cannot share mutable settings. |
+| ENG-002 | Contract complete; adapters pending | Immutable digest-addressed snapshots are mandatory protocol inputs and concurrency-tested. Each legacy adapter must still prove it avoids global configuration. |
+| ENG-003 | Next | Define provider capability metadata for routing, pricing units, timeouts, cancellation, and required credentials. |
 
 “Complete” here means the repository acceptance evidence exists. It does not
 claim that deferred production controls, commercial validation, or legal review

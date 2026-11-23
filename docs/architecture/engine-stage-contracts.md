@@ -18,12 +18,14 @@ artifact references, never provider responses or temporary local paths.
 ## Contract rules
 
 1. Requests and outputs are immutable, versioned, strict Pydantic models.
-2. Every request carries job, workspace, brand, correlation, and attempt IDs.
+2. Every request carries job, workspace, brand, correlation, attempt, and
+   immutable configuration-digest IDs.
 3. Artifacts use workspace-owned durable storage keys and SHA-256 digests;
    signed/public URLs never cross the engine boundary.
 4. Provider credentials and mutable global application configuration are not
    contract fields.
-5. Provider-specific behavior remains behind async stage protocols.
+5. Provider-specific behavior remains behind async stage protocols. Every
+   protocol receives the immutable configuration snapshot explicitly.
 6. Errors use a stable code, stage, retry decision, optional retry delay, and
    customer-safe context. Raw provider bodies and secrets are excluded.
 7. A stage adapter either returns its complete typed output or raises
