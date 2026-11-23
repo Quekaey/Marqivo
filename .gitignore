@@ -41,6 +41,7 @@ coverage.xml
 htmlcov/
 .pytest_cache/
 /docs/product-plan/preview-*.png
+/outputs/reference-benchmark/
 .codegraph
 /docs/superpowers
 .understand-anything

@@ -1,0 +1,36 @@
+{
+  "benchmark_version": "1",
+  "product": "MARQIVO",
+  "scenarios": [
+    {
+      "id": "stock-footage",
+      "purpose": "Curated stock footage with narration and branded subtitles",
+      "required_capabilities": ["stock", "voice", "subtitles", "composition"],
+      "output": "outputs/reference-benchmark/stock-footage.mp4"
+    },
+    {
+      "id": "uploaded-assets",
+      "purpose": "Customer-uploaded video and image assets",
+      "required_capabilities": ["upload", "voice", "subtitles", "composition"],
+      "output": "outputs/reference-benchmark/uploaded-assets.mp4"
+    },
+    {
+      "id": "generated-images",
+      "purpose": "Generated still images with motion treatment",
+      "required_capabilities": ["generated_image", "voice", "subtitles", "composition"],
+      "output": "outputs/reference-benchmark/generated-images.mp4"
+    },
+    {
+      "id": "voice-a",
+      "purpose": "First curated English narration voice",
+      "required_capabilities": ["voice_a", "subtitles", "composition"],
+      "output": "outputs/reference-benchmark/voice-a.mp4"
+    },
+    {
+      "id": "voice-b",
+      "purpose": "Second curated English narration voice",
+      "required_capabilities": ["voice_b", "subtitles", "composition"],
+      "output": "outputs/reference-benchmark/voice-b.mp4"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # MARQIVO delivery status
 
-**Updated:** 18 November 2026
+**Updated:** 23 November 2026
 
 | Task | Status | Evidence / next gate |
 | --- | --- | --- |
@@ -8,11 +8,12 @@
 | FND-002 | Complete | Upstream provenance and merge policy are recorded in the foundation baseline. |
 | FND-003 | Complete | CPython 3.11.18, uv 0.13.9, locked dependencies, Redis 7, and FFmpeg 9.0.2 verified. |
 | FND-004 | Complete | Full-suite result, coverage, reruns, and the Windows portability exception are documented. |
-| FND-005 | In progress | Reference inputs, provider credentials, output scorecard, timing, and cost evidence still required. |
+| FND-005 | Harness complete; outputs pending | A five-scenario manifest, evidence requirements, and automated FFprobe verifier are committed. Real rights-cleared inputs and curated provider access are still required. |
 | FND-006 | Complete | ADR-0001 accepted. |
 | FND-007 | Awaiting approval | MVP brief is drafted; segment, market, pricing hypothesis, and provider shortlist need owner approval. |
 | FND-008 | Complete for foundation | Initial threat model, classification, owners, invariants, and launch gates documented. |
-| ENG-001 | Not started | Begins after the reference benchmark and owner review of the product brief. |
+| ENG-001 | Complete | Strict versioned contracts, async stage protocols, artifact semantics, error taxonomy, documentation, and focused tests are committed. |
+| ENG-002 | Next | Introduce immutable job configuration snapshots and prove concurrent jobs cannot share mutable settings. |
 
 “Complete” here means the repository acceptance evidence exists. It does not
 claim that deferred production controls, commercial validation, or legal review
