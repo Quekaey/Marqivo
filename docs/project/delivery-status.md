@@ -17,7 +17,8 @@
 | ENG-003 | Contract complete; catalog pending | Provider-neutral metadata and deterministic compatibility filtering cover formats, aspect, duration, price units, timeout, cancellation, and credentials. The curated catalog follows FND-005 selection. |
 | ENG-004 | In progress | Script, Edge voice, and rights-aware local-upload visual adapters are implemented. Generated visual, stock, music, publishing, and live-provider contract tests remain. |
 | ENG-005 | Baseline complete | Typed stage commands persist in SQLite, survive restart, claim atomically, retry independently, reject ID conflicts, and store typed outputs or safe errors. PostgreSQL leases belong to PLT-007. |
-| ENG-006 | Next | Register every stage output in an ownership, checksum, source, version, and retention manifest. |
+| ENG-006 | Baseline complete; adapter wiring pending | Immutable manifests persist ownership, stage, checksum, MIME, version, provenance, rights, retention, and lineage. PLT-007 must make storage, manifest registration, and command completion one durable workflow. |
+| ENG-007 | Next | Add dependency-aware invalidation so scene edits regenerate only affected outputs. |
 
 “Complete” here means the repository acceptance evidence exists. It does not
 claim that deferred production controls, commercial validation, or legal review
