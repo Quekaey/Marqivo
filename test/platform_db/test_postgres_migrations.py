@@ -1,12 +1,12 @@
 import os
 import shutil
-from pathlib import Path
 from uuid import uuid4
 
 import psycopg
 import pytest
 
 from app.platform_db import apply_migrations
+from test.platform_db.conftest import MIGRATIONS
 
 
 DATABASE_URL = os.environ.get("MARQIVO_TEST_DATABASE_URL", "")
@@ -14,23 +14,13 @@ pytestmark = pytest.mark.skipif(
     not DATABASE_URL,
     reason="MARQIVO_TEST_DATABASE_URL is required for PostgreSQL migration tests",
 )
-MIGRATIONS = Path(__file__).parents[2] / "app" / "platform_db" / "migrations"
 
 
-@pytest.fixture(scope="session", autouse=True)
-def reset_test_schema():
-    if not DATABASE_URL:
-        return
-    with psycopg.connect(DATABASE_URL, autocommit=True) as connection:
-        database_name = connection.execute("SELECT current_database()").fetchone()[0]
-        if "test" not in database_name.lower():
-            raise RuntimeError("refusing to reset a database without 'test' in its name")
-        connection.execute("DROP SCHEMA public CASCADE")
-        connection.execute("CREATE SCHEMA public")
-
-
-def test_core_migration_is_idempotent_and_creates_all_mvp_tables():
-    assert apply_migrations(DATABASE_URL, MIGRATIONS) == ("0001_core_platform.sql",)
+def test_core_migration_is_idempotent_and_creates_all_mvp_tables(migrated_database):
+    assert migrated_database == (
+        "0001_core_platform.sql",
+        "0002_generation_job_runtime.sql",
+    )
     assert apply_migrations(DATABASE_URL, MIGRATIONS) == ()
 
     expected = {
@@ -51,6 +41,7 @@ def test_core_migration_is_idempotent_and_creates_all_mvp_tables():
         "approvals",
         "provider_usage",
         "audit_events",
+        "job_progress_events",
         "schema_migrations",
     }
     with psycopg.connect(DATABASE_URL) as connection:
