@@ -1,5 +1,13 @@
 """Stable, provider-neutral contracts for the MARQIVO media engine."""
 
+from .capabilities import (
+    CancellationMode,
+    CapabilityRegistry,
+    CapabilityRequirement,
+    CredentialRequirement,
+    PriceUnit,
+    ProviderCapability,
+)
 from .errors import EngineError, EngineErrorCode, EngineErrorPayload
 from .models import (
     ArtifactKind,
@@ -38,10 +46,14 @@ from .protocols import (
 __all__ = [
     "ArtifactKind",
     "ArtifactRef",
+    "CancellationMode",
+    "CapabilityRegistry",
+    "CapabilityRequirement",
     "CompositionInput",
     "CompositionOutput",
     "CompositionStage",
     "ConfigurationOption",
+    "CredentialRequirement",
     "EngineError",
     "EngineErrorCode",
     "EngineErrorPayload",
@@ -53,6 +65,8 @@ __all__ = [
     "PlanningInput",
     "PlanningOutput",
     "PlanningStage",
+    "PriceUnit",
+    "ProviderCapability",
     "ProviderRoute",
     "ScriptInput",
     "ScriptOutput",

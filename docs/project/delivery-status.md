@@ -14,7 +14,8 @@
 | FND-008 | Complete for foundation | Initial threat model, classification, owners, invariants, and launch gates documented. |
 | ENG-001 | Complete | Strict versioned contracts, async stage protocols, artifact semantics, error taxonomy, documentation, and focused tests are committed. |
 | ENG-002 | Contract complete; adapters pending | Immutable digest-addressed snapshots are mandatory protocol inputs and concurrency-tested. Each legacy adapter must still prove it avoids global configuration. |
-| ENG-003 | Next | Define provider capability metadata for routing, pricing units, timeouts, cancellation, and required credentials. |
+| ENG-003 | Contract complete; catalog pending | Provider-neutral metadata and deterministic compatibility filtering cover formats, aspect, duration, price units, timeout, cancellation, and credentials. The curated catalog follows FND-005 selection. |
+| ENG-004 | Next | Implement the first legacy adapters and normalize their errors into the contract taxonomy. |
 
 “Complete” here means the repository acceptance evidence exists. It does not
 claim that deferred production controls, commercial validation, or legal review
