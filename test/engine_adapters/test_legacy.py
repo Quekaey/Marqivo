@@ -3,11 +3,16 @@ from pathlib import Path
 
 import pytest
 
-from app.engine_adapters import LegacyEdgeVoiceAdapter, LegacyScriptAdapter
+from app.engine_adapters import (
+    LegacyEdgeVoiceAdapter,
+    LegacyLocalVisualAdapter,
+    LegacyScriptAdapter,
+)
 from app.engine_adapters.legacy import sha256_file
 from app.engine_contracts import (
     ArtifactKind,
     ArtifactRef,
+    ApprovedAsset,
     ConfigurationOption,
     ContentConcept,
     EngineConfigurationSnapshot,
@@ -21,6 +26,8 @@ from app.engine_contracts import (
     Stage,
     SubtitleStyleSnapshot,
     VoiceInput,
+    VisualInput,
+    VisualSceneRequest,
 )
 
 
@@ -219,4 +226,68 @@ def test_unexpected_legacy_errors_do_not_leak_provider_details():
 
     assert "secret-token" not in captured.value.payload.message
     assert captured.value.payload.code == EngineErrorCode.PROVIDER_UNAVAILABLE
+
+
+def _visual_artifact(workspace_id: str = "workspace-1") -> ArtifactRef:
+    return ArtifactRef(
+        artifact_id="visual-1",
+        workspace_id=workspace_id,
+        kind=ArtifactKind.VIDEO,
+        storage_key=f"workspaces/{workspace_id}/artifacts/visual-1/v1.mp4",
+        media_type="video/mp4",
+        sha256="c" * 64,
+    )
+
+
+def test_local_visual_adapter_requires_workspace_owned_rights_cleared_assets():
+    configuration = _configuration(Stage.VISUALS, "local_upload")
+    request = VisualInput(
+        context=_context(configuration),
+        scenes=(
+            VisualSceneRequest(
+                scene_id="scene-1",
+                direction="Show the finished service",
+                duration_seconds=5,
+                source_preference="upload",
+                approved_assets=(
+                    ApprovedAsset(
+                        artifact=_visual_artifact(),
+                        rights_record_id="rights-1",
+                    ),
+                ),
+            ),
+        ),
+    )
+
+    result = asyncio.run(LegacyLocalVisualAdapter().execute(request, configuration))
+
+    assert result.scenes[0].artifact.artifact_id == "visual-1"
+    assert result.scenes[0].rights_record_id == "rights-1"
+    assert result.scenes[0].source_type == "upload"
+
+
+def test_local_visual_adapter_rejects_cross_workspace_assets():
+    configuration = _configuration(Stage.VISUALS, "local_upload")
+    request = VisualInput(
+        context=_context(configuration),
+        scenes=(
+            VisualSceneRequest(
+                scene_id="scene-1",
+                direction="Show the finished service",
+                duration_seconds=5,
+                approved_assets=(
+                    ApprovedAsset(
+                        artifact=_visual_artifact("another-workspace"),
+                        rights_record_id="rights-1",
+                    ),
+                ),
+            ),
+        ),
+    )
+
+    with pytest.raises(EngineError) as captured:
+        asyncio.run(LegacyLocalVisualAdapter().execute(request, configuration))
+
+    assert captured.value.payload.code == EngineErrorCode.ASSET_UNAVAILABLE
+    assert captured.value.payload.retryable is False
 

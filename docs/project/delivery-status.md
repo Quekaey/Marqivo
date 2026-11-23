@@ -15,7 +15,7 @@
 | ENG-001 | Complete | Strict versioned contracts, async stage protocols, artifact semantics, error taxonomy, documentation, and focused tests are committed. |
 | ENG-002 | Contract complete; adapters pending | Immutable digest-addressed snapshots are mandatory protocol inputs and concurrency-tested. Each legacy adapter must still prove it avoids global configuration. |
 | ENG-003 | Contract complete; catalog pending | Provider-neutral metadata and deterministic compatibility filtering cover formats, aspect, duration, price units, timeout, cancellation, and credentials. The curated catalog follows FND-005 selection. |
-| ENG-004 | In progress | Script and Edge voice adapters now verify immutable configuration, persist artifacts through ports, record usage, and normalize safe errors. Visual, stock, music, publishing, and live-provider contract tests remain. |
+| ENG-004 | In progress | Script, Edge voice, and rights-aware local-upload visual adapters are implemented. Generated visual, stock, music, publishing, and live-provider contract tests remain. |
 
 “Complete” here means the repository acceptance evidence exists. It does not
 claim that deferred production controls, commercial validation, or legal review

@@ -183,7 +183,12 @@ class VisualSceneRequest(ContractModel):
     direction: str = Field(min_length=1, max_length=2000)
     duration_seconds: float = Field(gt=0, le=120)
     source_preference: Literal["stock", "upload", "generated", "auto"] = "auto"
-    approved_assets: tuple[ArtifactRef, ...] = ()
+    approved_assets: tuple["ApprovedAsset", ...] = ()
+
+
+class ApprovedAsset(ContractModel):
+    artifact: ArtifactRef
+    rights_record_id: Identifier
 
 
 class VisualInput(ContractModel):

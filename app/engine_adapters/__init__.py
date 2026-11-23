@@ -3,6 +3,7 @@
 from .legacy import (
     ArtifactRepository,
     LegacyEdgeVoiceAdapter,
+    LegacyLocalVisualAdapter,
     LegacyScriptAdapter,
     UsageRecorder,
     normalize_legacy_error,
@@ -11,6 +12,7 @@ from .legacy import (
 __all__ = [
     "ArtifactRepository",
     "LegacyEdgeVoiceAdapter",
+    "LegacyLocalVisualAdapter",
     "LegacyScriptAdapter",
     "UsageRecorder",
     "normalize_legacy_error",

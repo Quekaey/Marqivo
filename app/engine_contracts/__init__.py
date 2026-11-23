@@ -10,6 +10,7 @@ from .capabilities import (
 )
 from .errors import EngineError, EngineErrorCode, EngineErrorPayload
 from .models import (
+    ApprovedAsset,
     ArtifactKind,
     ArtifactRef,
     CompositionInput,
@@ -27,12 +28,14 @@ from .models import (
     ScriptInput,
     ScriptOutput,
     ScriptScene,
+    SceneVisual,
     Stage,
     SubtitleInput,
     SubtitleOutput,
     SubtitleStyleSnapshot,
     VisualInput,
     VisualOutput,
+    VisualSceneRequest,
     VoiceInput,
     VoiceOutput,
 )
@@ -47,6 +50,7 @@ from .protocols import (
 )
 
 __all__ = [
+    "ApprovedAsset",
     "ArtifactKind",
     "ArtifactRef",
     "CancellationMode",
@@ -76,6 +80,7 @@ __all__ = [
     "ScriptInput",
     "ScriptOutput",
     "ScriptScene",
+    "SceneVisual",
     "ScriptStage",
     "Stage",
     "SubtitleInput",
@@ -84,6 +89,7 @@ __all__ = [
     "SubtitleStyleSnapshot",
     "VisualInput",
     "VisualOutput",
+    "VisualSceneRequest",
     "VisualStage",
     "VoiceInput",
     "VoiceOutput",

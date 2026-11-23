@@ -17,10 +17,13 @@ from app.engine_contracts import (
     EngineErrorCode,
     EngineErrorPayload,
     ProviderRoute,
+    SceneVisual,
     ScriptInput,
     ScriptOutput,
     ScriptScene,
     Stage,
+    VisualInput,
+    VisualOutput,
     VoiceInput,
     VoiceOutput,
 )
@@ -279,6 +282,55 @@ class LegacyEdgeVoiceAdapter:
             duration_seconds=duration,
             provider_usage_id=usage_id,
         )
+
+
+class LegacyLocalVisualAdapter:
+    """Select workspace-owned, rights-cleared uploads for each requested scene."""
+
+    async def execute(
+        self, request: VisualInput, configuration: EngineConfigurationSnapshot
+    ) -> VisualOutput:
+        _verified_route(
+            request.context.configuration_sha256,
+            configuration,
+            Stage.VISUALS,
+            frozenset({"local_upload"}),
+        )
+        selected: list[SceneVisual] = []
+        for scene in request.scenes:
+            if scene.source_preference not in {"upload", "auto"}:
+                raise _error(
+                    code=EngineErrorCode.INVALID_INPUT,
+                    stage=Stage.VISUALS,
+                    message="Local visual adapter accepts uploaded assets only",
+                    retryable=False,
+                    provider="local_upload",
+                )
+            compatible = tuple(
+                asset
+                for asset in scene.approved_assets
+                if asset.artifact.kind in {ArtifactKind.IMAGE, ArtifactKind.VIDEO}
+                and asset.artifact.workspace_id == request.context.workspace_id
+            )
+            if not compatible:
+                raise _error(
+                    code=EngineErrorCode.ASSET_UNAVAILABLE,
+                    stage=Stage.VISUALS,
+                    message="Scene has no rights-cleared workspace visual asset",
+                    retryable=False,
+                    provider="local_upload",
+                )
+            approved = compatible[0]
+            selected.append(
+                SceneVisual(
+                    scene_id=scene.scene_id,
+                    artifact=approved.artifact,
+                    source_type="upload",
+                    duration_seconds=scene.duration_seconds,
+                    rights_record_id=approved.rights_record_id,
+                )
+            )
+        return VisualOutput(scenes=tuple(selected))
 
 
 def sha256_file(path: Path) -> str:

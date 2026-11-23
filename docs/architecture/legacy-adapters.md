@@ -11,6 +11,8 @@
 - `LegacyEdgeVoiceAdapter` wraps Edge-compatible speech generation, validates
   that audio exists and has duration, persists it through an artifact port, and
   records provider usage through a billing port.
+- `LegacyLocalVisualAdapter` selects only workspace-owned image/video artifacts
+  carrying an explicit rights record and rejects cross-workspace assets.
 - Both verify the job configuration digest and normalize failures into the
   customer-safe engine error taxonomy.
 - Blocking inherited calls run in worker threads so the async orchestration
@@ -18,7 +20,7 @@
 
 ## Still required for ENG-004 completion
 
-- Local-upload and generated-image visual adapters.
+- Generated-image visual adapter.
 - The selected stock provider adapter.
 - Music selection/generation contract and curated adapter.
 - Publishing contract and Upload-Post adapter. Publishing remains post-MVP in
