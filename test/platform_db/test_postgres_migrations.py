@@ -20,6 +20,7 @@ def test_core_migration_is_idempotent_and_creates_all_mvp_tables(migrated_databa
     assert migrated_database == (
         "0001_core_platform.sql",
         "0002_generation_job_runtime.sql",
+        "0003_idempotency_keys.sql",
     )
     assert apply_migrations(DATABASE_URL, MIGRATIONS) == ()
 
@@ -42,6 +43,7 @@ def test_core_migration_is_idempotent_and_creates_all_mvp_tables(migrated_databa
         "provider_usage",
         "audit_events",
         "job_progress_events",
+        "idempotency_keys",
         "schema_migrations",
     }
     with psycopg.connect(DATABASE_URL) as connection:

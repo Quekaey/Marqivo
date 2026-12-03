@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from hashlib import sha256
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -11,7 +12,11 @@ from psycopg.rows import dict_row
 
 from app.engine_contracts import EngineErrorPayload, Stage
 
-from .models import JobLease, JobProgressEvent, RecoveryResult
+from .models import JobCreationResult, JobLease, JobProgressEvent, RecoveryResult
+
+
+class IdempotencyConflictError(ValueError):
+    """An idempotency key was reused for a different logical request."""
 
 
 class PostgreSQLJobRepository:
@@ -24,16 +29,69 @@ class PostgreSQLJobRepository:
     def create_job(
         self,
         *,
-        job_id: UUID,
+        idempotency_key: str,
         workspace_id: UUID,
         project_id: UUID,
         configuration: dict[str, Any],
-        configuration_sha256: str,
         requested_by_user_id: UUID | None,
         max_stage_attempts: int = 3,
         priority: int = 0,
-    ) -> None:
+    ) -> JobCreationResult:
+        key = idempotency_key.strip()
+        if len(key) < 16 or len(key) > 255:
+            raise ValueError("idempotency key must be between 16 and 255 characters")
+        configuration_json = json.dumps(
+            configuration, sort_keys=True, separators=(",", ":")
+        )
+        configuration_sha256 = sha256(configuration_json.encode("utf-8")).hexdigest()
+        request_json = json.dumps(
+            {
+                "configuration_sha256": configuration_sha256,
+                "max_stage_attempts": max_stage_attempts,
+                "priority": priority,
+                "project_id": str(project_id),
+                "requested_by_user_id": (
+                    str(requested_by_user_id) if requested_by_user_id else None
+                ),
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        request_sha256 = sha256(request_json.encode("utf-8")).hexdigest()
+        key_sha256 = sha256(key.encode("utf-8")).hexdigest()
+        operation = "generation.create"
         with self._connect() as connection:
+            reserved = connection.execute(
+                """
+                INSERT INTO idempotency_keys(
+                    workspace_id, operation, key_sha256, request_sha256
+                ) VALUES (%s, %s, %s, %s)
+                ON CONFLICT (workspace_id, operation, key_sha256) DO NOTHING
+                RETURNING id
+                """,
+                (workspace_id, operation, key_sha256, request_sha256),
+            ).fetchone()
+            if reserved is None:
+                existing = connection.execute(
+                    """
+                    SELECT request_sha256, resource_id, completed_at
+                    FROM idempotency_keys
+                    WHERE workspace_id = %s AND operation = %s AND key_sha256 = %s
+                    FOR UPDATE
+                    """,
+                    (workspace_id, operation, key_sha256),
+                ).fetchone()
+                if existing["request_sha256"].strip() != request_sha256:
+                    raise IdempotencyConflictError(
+                        "idempotency key was already used with a different request"
+                    )
+                if existing["resource_id"] is None or existing["completed_at"] is None:
+                    raise RuntimeError("idempotent operation is incomplete")
+                return JobCreationResult(
+                    job_id=str(existing["resource_id"]), created=False
+                )
+
+            job_id = uuid4()
             connection.execute(
                 """
                 INSERT INTO generation_jobs(
@@ -46,7 +104,7 @@ class PostgreSQLJobRepository:
                     job_id,
                     workspace_id,
                     project_id,
-                    json.dumps(configuration),
+                    configuration_json,
                     configuration_sha256,
                     requested_by_user_id,
                     max_stage_attempts,
@@ -61,6 +119,20 @@ class PostgreSQLJobRepository:
                 event_type="queued",
                 message="Generation job queued",
             )
+            connection.execute(
+                """
+                UPDATE idempotency_keys
+                SET resource_type = 'generation_job', resource_id = %s,
+                    response = %s, completed_at = now()
+                WHERE id = %s
+                """,
+                (
+                    job_id,
+                    json.dumps({"job_id": str(job_id)}),
+                    reserved["id"],
+                ),
+            )
+            return JobCreationResult(job_id=str(job_id), created=True)
 
     def claim_next(self, worker_id: str, lease_seconds: int = 60) -> JobLease | None:
         if not worker_id.strip():

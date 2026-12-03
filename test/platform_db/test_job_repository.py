@@ -7,7 +7,7 @@ import psycopg
 import pytest
 
 from app.engine_contracts import EngineErrorCode, EngineErrorPayload, Stage
-from app.platform_jobs import PostgreSQLJobRepository
+from app.platform_jobs import IdempotencyConflictError, PostgreSQLJobRepository
 
 
 DATABASE_URL = os.environ.get("MARQIVO_TEST_DATABASE_URL", "")
@@ -63,19 +63,92 @@ def repository():
     return PostgreSQLJobRepository(DATABASE_URL)
 
 
-def create_job(repository, product_context, *, attempts=3):
+def create_job(repository, product_context, *, attempts=3, key=None):
     user_id, workspace_id, project_id = product_context
-    job_id = uuid4()
-    repository.create_job(
-        job_id=job_id,
+    result = repository.create_job(
+        idempotency_key=key or f"generation-{uuid4()}",
         workspace_id=workspace_id,
         project_id=project_id,
         configuration={"topic": "launch"},
-        configuration_sha256="a" * 64,
         requested_by_user_id=user_id,
         max_stage_attempts=attempts,
     )
-    return job_id, workspace_id
+    assert result.created
+    return UUID(result.job_id), workspace_id
+
+
+def test_identical_replay_returns_original_job(repository, product_context):
+    user_id, workspace_id, project_id = product_context
+    arguments = {
+        "idempotency_key": "campaign-launch-0001",
+        "workspace_id": workspace_id,
+        "project_id": project_id,
+        "configuration": {"topic": "launch", "channels": ["instagram"]},
+        "requested_by_user_id": user_id,
+    }
+    first = repository.create_job(**arguments)
+    replay = repository.create_job(**arguments)
+    assert first.created
+    assert not replay.created
+    assert replay.job_id == first.job_id
+    with psycopg.connect(DATABASE_URL) as connection:
+        count = connection.execute(
+            "SELECT count(*) FROM generation_jobs WHERE workspace_id = %s",
+            (workspace_id,),
+        ).fetchone()[0]
+    assert count == 1
+
+
+def test_concurrent_replay_creates_one_chargeable_job(repository, product_context):
+    user_id, workspace_id, project_id = product_context
+
+    def submit():
+        return repository.create_job(
+            idempotency_key="concurrent-request-0001",
+            workspace_id=workspace_id,
+            project_id=project_id,
+            configuration={"topic": "launch"},
+            requested_by_user_id=user_id,
+        )
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        results = list(pool.map(lambda _: submit(), range(6)))
+    assert len({result.job_id for result in results}) == 1
+    assert sum(result.created for result in results) == 1
+
+
+def test_key_reuse_with_changed_request_fails_closed(repository, product_context):
+    user_id, workspace_id, project_id = product_context
+    repository.create_job(
+        idempotency_key="conflicting-request-0001",
+        workspace_id=workspace_id,
+        project_id=project_id,
+        configuration={"topic": "launch"},
+        requested_by_user_id=user_id,
+    )
+    with pytest.raises(IdempotencyConflictError, match="different request"):
+        repository.create_job(
+            idempotency_key="conflicting-request-0001",
+            workspace_id=workspace_id,
+            project_id=project_id,
+            configuration={"topic": "different"},
+            requested_by_user_id=user_id,
+        )
+
+
+def test_idempotency_key_is_not_stored_in_plaintext(repository, product_context):
+    raw_key = "sensitive-client-key-0001"
+    job_id, _ = create_job(repository, product_context, key=raw_key)
+    with psycopg.connect(DATABASE_URL) as connection:
+        row = connection.execute(
+            """
+            SELECT key_sha256, resource_id
+            FROM idempotency_keys WHERE resource_id = %s
+            """,
+            (job_id,),
+        ).fetchone()
+    assert row[0] != raw_key
+    assert len(row[0].strip()) == 64
 
 
 def job_status(job_id):

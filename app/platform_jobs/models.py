@@ -38,3 +38,8 @@ class JobProgressEvent(RuntimeModel):
 class RecoveryResult(RuntimeModel):
     requeued: int = Field(ge=0)
     dead_lettered: int = Field(ge=0)
+
+
+class JobCreationResult(RuntimeModel):
+    job_id: str
+    created: bool

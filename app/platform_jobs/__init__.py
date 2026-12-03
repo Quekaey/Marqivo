@@ -1,9 +1,11 @@
 """PostgreSQL-backed MARQIVO generation-job runtime."""
 
-from .models import JobLease, JobProgressEvent, RecoveryResult
-from .repository import PostgreSQLJobRepository
+from .models import JobCreationResult, JobLease, JobProgressEvent, RecoveryResult
+from .repository import IdempotencyConflictError, PostgreSQLJobRepository
 
 __all__ = [
+    "IdempotencyConflictError",
+    "JobCreationResult",
     "JobLease",
     "JobProgressEvent",
     "PostgreSQLJobRepository",

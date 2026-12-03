@@ -1,6 +1,6 @@
 # MARQIVO delivery status
 
-**Updated:** 23 November 2026
+**Updated:** 3 December 2026
 
 | Task | Status | Evidence / next gate |
 | --- | --- | --- |
@@ -25,7 +25,8 @@
 | PLT-001 | Complete | PostgreSQL 17 verified the complete MVP schema, idempotent checksum migrations, cross-workspace foreign-key denial, lifecycle checks, and applied-migration immutability. |
 | PLT-002 | Blocked on auth selection | Authentication, sessions, reset, and verification require an approved auth solution and deployment model. |
 | PLT-007 | Complete baseline | PostgreSQL 17 verified atomic competing claims, durable attempts and ordered progress, multi-stage transitions, retry/dead-letter policy, cooperative cancellation, stale-worker rejection, and expired-lease recovery. A deployed worker service remains an operational task. |
-| PLT-008 | Next executable platform task | Add idempotency keys to generation and payment-sensitive operations so duplicate requests cannot create duplicate chargeable jobs. |
+| PLT-008 | Generation baseline complete; payment integration pending | PostgreSQL 17 verified identical replay, six-way concurrent submission, changed-request conflict, hashed key storage, and exactly one generation job. The generic operation-scoped record is ready for payment commands, but none exist yet. |
+| PLT-009 | Blocked on PLT-003 | Audit-event persistence exists in the core schema; actor-aware membership, approval, credential, export, and destructive-action integration depends on authentication and roles. |
 
 “Complete” here means the repository acceptance evidence exists. It does not
 claim that deferred production controls, commercial validation, or legal review
