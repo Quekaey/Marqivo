@@ -13,6 +13,12 @@ from .legacy import (
     UsageRecorder,
     normalize_legacy_error,
 )
+from .stock_visual import (
+    StockAssetResult,
+    StockAssetRightsRecorder,
+    StockVisualAdapter,
+    StockVisualGateway,
+)
 
 __all__ = [
     "ArtifactRepository",
@@ -22,6 +28,10 @@ __all__ = [
     "LegacyEdgeVoiceAdapter",
     "LegacyLocalVisualAdapter",
     "LegacyScriptAdapter",
+    "StockAssetResult",
+    "StockAssetRightsRecorder",
+    "StockVisualAdapter",
+    "StockVisualGateway",
     "UsageRecorder",
     "normalize_legacy_error",
 ]
